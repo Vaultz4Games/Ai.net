@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HypeZone - Apps & Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root { 
+            --accent: #ff3bff; 
+            --secondary: #00fff2;
+            --bg: #0a0a0f; 
+            --glass: rgba(255, 255, 255, 0.05); 
+        }
+        * { box-sizing: border-box; transition: 0.3s; }
+        body { 
+            margin: 0; 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%);
+            color: white; 
+            min-height: 100vh; 
+            overflow-x: hidden; 
+        }
+        
+        nav { 
+            padding: 20px; 
+            text-align: center; 
+            border-bottom: 1px solid rgba(255,255,255,0.05); 
+            backdrop-filter: blur(15px); 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+            background: rgba(10, 10, 15, 0.9);
+        }
+        .logo { 
+            font-family: 'Syncopate', sans-serif; 
+            font-size: 28px; 
+            letter-spacing: 3px; 
+            color: #fff; 
+            text-shadow: 0 0 15px var(--accent); 
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero {
+            text-align: center;
+            padding: 40px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 32px;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero p {
+            color: #aaa;
+            font-size: 16px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+
+        .wrap { max-width: 1200px; margin: auto; padding: 0 10px 60px; }
+        .grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); 
+            gap: 30px; 
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .card { 
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+            border: 1px solid rgba(255,255,255,0.08); 
+            border-radius: 25px; 
+            padding: 25px; 
+            cursor: pointer; 
+            text-align: center; 
+            backdrop-filter: blur(10px);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(255, 59, 255, 0.2);
+        }
+        .card img { 
+            width: 140px;
+            height: 140px;
+            object-fit: cover; 
+            border-radius: 20px; 
+            margin-bottom: 15px; 
+            border: 2px solid rgba(255,255,255,0.1);
+        }
+        .card h3 { 
+            font-size: 20px; 
+            margin: 10px 0 5px; 
+            font-weight: 800; 
+        }
+        .card-desc {
+            color: #aaa;
+            font-size: 13px;
+            margin: 10px 0;
+            line-height: 1.5;
+            min-height: 60px;
+        }
+        .card-ver {
+            color: var(--secondary);
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.98); backdrop-filter: blur(25px); z-index: 999; align-items: center; justify-content: center; padding: 15px; }
+        .modal { 
+            background: linear-gradient(145deg, #111422, #0a0b15); 
+            border: 1px solid rgba(255, 59, 255, 0.2); 
+            border-radius: 35px; 
+            padding: 30px; 
+            width: 100%; 
+            max-width: 420px; 
+            text-align: center; 
+            box-shadow: 0 0 80px rgba(255, 59, 255, 0.1); 
+        }
+        
+        .btn-p { 
+            width: 100%; 
+            padding: 15px; 
+            margin-top: 10px; 
+            border-radius: 15px; 
+            border: 1px solid rgba(255, 59, 255, 0.3); 
+            background: linear-gradient(145deg, rgba(255, 59, 255, 0.1), rgba(0, 255, 242, 0.1)); 
+            color: white; 
+            font-weight: 800; 
+            cursor: pointer; 
+            font-size: 14px;
+        }
+        .btn-p:hover {
+            background: linear-gradient(145deg, rgba(255, 59, 255, 0.2), rgba(0, 255, 242, 0.2));
+            border-color: var(--accent);
+        }
+
+        .progress-w { width: 100%; background: #111; height: 10px; border-radius: 50px; margin: 20px 0; overflow: hidden; border: 1px solid #222; }
+        .progress-b { width: 0%; height: 100%; background: linear-gradient(90deg, var(--accent), var(--secondary)); box-shadow: 0 0 15px var(--accent); transition: 0.1s; }
+
+        .step-line { font-size: 12px; color: #ddd; text-align: left; background: rgba(255,255,255,0.03); padding: 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 15px; line-height: 1.4; }
+
+        .hidden { display: none; }
+        .mb-info { font-size: 11px; color: var(--secondary); font-weight: 800; margin-top: 5px; }
+        .security-badge { font-size: 10px; color: #22c55e; margin-top: 10px; }
+        
+        .ai-badge {
+            background: linear-gradient(45deg, var(--accent), var(--secondary));
+            color: black;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 900;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .complete-btn {
+            background: linear-gradient(45deg, #22c55e, #16a34a);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+        .complete-btn:hover {
+            background: linear-gradient(45deg, #16a34a, #15803d);
+        }
+        
+        .ios-note {
+            color: #ff6b6b;
+            font-size: 11px;
+            margin-top: 10px;
+            font-style: italic;
+            text-align: center;
+        }
+        
+        .content-locker {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .locker-container {
+            background: #111422;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid rgba(255, 59, 255, 0.3);
+        }
+        
+        .modal-big-icon {
+            width: 90px;
+            height: 90px;
+            border-radius: 20px;
+            border: 2px solid var(--accent);
+            margin-bottom: 15px;
+            object-fit: cover;
+        }
+        
+        .modal-small-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            object-fit: cover;
+        }
+        
+        /* Mobile responsiveness */
+        @media (max-width: 600px) {
+            .grid {
+                grid-template-columns: 1fr;
+                max-width: 300px;
+            }
+            
+            .card img {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .modal {
+                padding: 20px;
+                margin: 15px;
+            }
+            
+            .hero h1 {
+                font-size: 24px;
+            }
+            
+            .hero p {
+                font-size: 14px;
+            }
+            
+            .logo {
+                font-size: 22px;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .card img {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .card h3 {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav><div class="logo">HypeZone</div></nav>
+
+<div class="hero">
+    <h1>Apps & Games Hub</h1>
+    <p>Access exclusive AI tools and mobile content. Complete a quick verification to get access.</p>
+</div>
+
+<div class="wrap">
+    <div class="grid" id="appGrid">
+        <!-- AI Video Creator Card -->
+        <div class="card" onclick="openModal('ai')">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzkVkmm92_iII27S4Csg6ZJlRMYRLAYeFrsw&s" loading="lazy" alt="AI Video Creator">
+            <h3>AI Video Creator</h3>
+            <div class="card-desc">Generate AI pictures & animate them into 6s videos. Create unlimited content for social media! Free tier available.</div>
+            <div class="card-ver">v2.5.0</div>
+            <div class="ai-badge">AI POWERED</div>
+        </div>
+        
+        <!-- Project Jazz Card -->
+        <div class="card" onclick="openModal('jazz')">
+            <img src="https://apkzozo.com/wp-content/uploads/2025/09/Project-Jazz-icon.webp" loading="lazy" alt="Project Jazz">
+            <h3>Project Jazz</h3>
+            <div class="card-desc">Next-gen mobile gaming experience with stunning graphics and immersive gameplay.</div>
+            <div class="card-ver">v1.4.2</div>
+        </div>
+    </div>
+</div>
+
+<!-- Content Locker Container -->
+<div id="contentLocker" class="content-locker">
+    <div class="locker-container">
+        <h2 style="color: var(--accent); font-family: 'Syncopate', sans-serif;">Complete Verification</h2>
+        <p style="color: #aaa; margin: 15px 0;">Complete one task to unlock the download</p>
+        
+        <div id="aiLocker" style="display: none;">
+            <!-- AI Content Locker -->
+            <div id="ogjs-container-ai"></div>
+        </div>
+        
+        <div id="jazzLocker" style="display: none;">
+            <!-- Project Jazz Content Locker -->
+            <div id="ogjs-container-jazz"></div>
+        </div>
+        
+        <button onclick="closeLocker()" style="
+            background: #ff3bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            cursor: pointer;
+        ">Close</button>
+    </div>
+</div>
+
+<!-- Fake Download Modal -->
+<div id="overlay" class="overlay">
+    <div class="modal">
+        <div id="step-1">
+            <img id="m-icon" src="" class="modal-big-icon" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTAiIGhlaWdodD0iOTAiIHZpZXdCb3g9IjAgMCA5MCA5MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjkwIiBoZWlnaHQ9IjkwIiByeD0iMjAiIGZpbGw9IiMwMDMzMzMiLz4KPHBhdGggZD0iTTQ1IDMwTDU1IDQwTDU1IDYwTDQ1IDcwTDM1IDYwTDM1IDQwTDQ1IDMwWiIgZmlsbD0iIzAwRkZGMiIvPgo8L3N2Zz4K'" style="margin-bottom:15px;">
+            <h2 id="m-name" style="margin:0; font-family:'Syncopate'; font-size:18px;"></h2>
+            <p id="m-desc" style="color:#aaa; font-size:12px; margin:10px 0 20px; line-height:1.5;"></p>
+            
+            <!-- AI App - Direct download button -->
+            <button id="direct-download-btn" class="btn-p hidden" onclick="startDirectDownload()">⬇ DOWNLOAD NOW</button>
+            
+            <!-- Project Jazz - Android only button -->
+            <div id="android-only-section" class="hidden">
+                <button class="android-only-btn" onclick="selectAndroid()">ANDROID</button>
+                <div class="ios-note">iOS version coming soon</div>
+            </div>
+        </div>
+
+        <div id="step-2" class="hidden">
+            <h2 style="font-family:'Syncopate'; color:var(--accent); font-size:18px;">PREPARING FILES</h2>
+            <p id="l-msg" style="font-size:11px; color:#aaa; margin-top:5px;">Downloading source files...</p>
+            <div class="progress-w"><div id="p-fill" class="progress-b"></div></div>
+            <div id="p-pct" style="font-weight:900; font-size:14px;">0%</div>
+            <div id="mb-count" class="mb-info">0.00 MB / 42.8 MB</div>
+            <div id="sec-check" class="security-badge">✅ No Viruses Detected • Malware Clean</div>
+        </div>
+
+        <div id="step-3" class="hidden">
+            <div style="margin-bottom:20px;">
+                <img id="m-icon-last" src="" class="modal-small-icon" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiByeD0iMTAiIGZpbGw9IiMwMDMzMzMiLz4KPHBhdGggZD0iTTI1IDE1TDM1IDI1TDM1IDM1TDI1IDQ1TDE1IDM1TDE1IDI1TDI1IDE1WiIgZmlsbD0iIzAwRkZGMiIvPgo8L3N2Zz4K'">
+                <h2 style="font-family:'Syncopate'; font-size:18px; margin:0; color:var(--accent)">Human Verification</h2>
+                <p style="font-size:12px; color:#aaa; margin-top:5px;">Complete one simple task to confirm you're not a robot.</p>
+            </div>
+            
+            <div class="step-line"><b>1:</b> Click the button below to start verification</div>
+            <div class="step-line"><b>2:</b> Complete the task that appears</div>
+            <div class="step-line"><b>3:</b> <span id="unlock-text">Your download will start automatically after completion</span></div>
+
+            <button class="complete-btn" onclick="showContentLocker()">Start Verification</button>
+            <p style="color:#666; font-size:10px; margin-top:15px;">Click to open verification tasks</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// Preload images for modal
+const aiImage = new Image();
+aiImage.src = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzkVkmm92_iII27S4Csg6ZJlRMYRLAYeFrsw&s';
+
+const jazzImage = new Image();
+jazzImage.src = 'https://apkzozo.com/wp-content/uploads/2025/09/Project-Jazz-icon.webp';
+
+let selectedApp = '';
+let currentAppName = '';
+let currentAppImg = '';
+let currentAppDesc = '';
+
+function openModal(appType) {
+    selectedApp = appType;
+    
+    if(appType === 'ai') {
+        currentAppName = 'AI Video Creator';
+        currentAppImg = aiImage.src;
+        currentAppDesc = 'Generate AI pictures & animate them into 6s videos. Create unlimited content for social media! Free tier available.';
+        
+        document.getElementById('direct-download-btn').classList.remove('hidden');
+        document.getElementById('android-only-section').classList.add('hidden');
+        document.getElementById('unlock-text').innerHTML = 'The AI will be <span style="color:#00fff2">unlocked instantly</span> after verification';
+    } else if(appType === 'jazz') {
+        currentAppName = 'Project Jazz';
+        currentAppImg = jazzImage.src;
+        currentAppDesc = 'Next-gen mobile gaming experience with stunning graphics and immersive gameplay.';
+        
+        document.getElementById('direct-download-btn').classList.add('hidden');
+        document.getElementById('android-only-section').classList.remove('hidden');
+        document.getElementById('unlock-text').innerHTML = 'Your download will start automatically after completion';
+    }
+    
+    document.getElementById('m-name').innerText = currentAppName;
+    document.getElementById('m-icon').src = currentAppImg;
+    document.getElementById('m-icon-last').src = currentAppImg;
+    document.getElementById('m-desc').innerText = currentAppDesc;
+    document.getElementById('overlay').style.display = 'flex';
+    
+    // Reset all steps
+    document.getElementById('step-1').classList.remove('hidden');
+    document.getElementById('step-2').classList.add('hidden');
+    document.getElementById('step-3').classList.add('hidden');
+}
+
+function startDirectDownload() {
+    // For AI app - go directly to step 2 (download simulation)
+    document.getElementById('step-1').classList.add('hidden');
+    document.getElementById('step-2').classList.remove('hidden');
+    startDownloadProgress();
+}
+
+function selectAndroid() {
+    // For Project Jazz - Android only
+    document.getElementById('step-1').classList.add('hidden');
+    document.getElementById('step-2').classList.remove('hidden');
+    startDownloadProgress();
+}
+
+function startDownloadProgress() {
+    let fill = document.getElementById('p-fill');
+    let pct = document.getElementById('p-pct');
+    let mb = document.getElementById('mb-count');
+    let sec = document.getElementById('sec-check');
+    
+    let width = 0;
+    let totalMB = (Math.random() * (80 - 35) + 35).toFixed(1);
+    
+    let iv = setInterval(() => {
+        if(width >= 100) {
+            clearInterval(iv);
+            sec.style.display = "block";
+            setTimeout(() => {
+                confetti({particleCount: 100, spread: 60, origin: {y: 0.6}});
+                document.getElementById('step-2').classList.add('hidden');
+                document.getElementById('step-3').classList.remove('hidden');
+            }, 1500);
+        } else {
+            width++;
+            fill.style.width = width + '%';
+            pct.innerText = width + '%';
+            let currentMB = ((width/100) * totalMB).toFixed(2);
+            mb.innerText = currentMB + " MB / " + totalMB + " MB";
+        }
+    }, 30);
+}
+
+function showContentLocker() {
+    // Close the modal
+    document.getElementById('overlay').style.display = 'none';
+    
+    // Show appropriate content locker
+    document.getElementById('contentLocker').style.display = 'flex';
+    
+    if(selectedApp === 'ai') {
+        document.getElementById('aiLocker').style.display = 'block';
+        document.getElementById('jazzLocker').style.display = 'none';
+        
+        // Load AI content locker
+        const aiScript = document.createElement('script');
+        aiScript.type = 'text/javascript';
+        aiScript.id = 'ogjs-ai';
+        aiScript.src = 'https://applocked.store/cl/js/4oov84';
+        document.getElementById('aiLocker').appendChild(aiScript);
+    } else {
+        document.getElementById('aiLocker').style.display = 'none';
+        document.getElementById('jazzLocker').style.display = 'block';
+        
+        // Load Jazz content locker
+        const jazzScript = document.createElement('script');
+        jazzScript.type = 'text/javascript';
+        jazzScript.id = 'ogjs-jazz';
+        jazzScript.src = 'https://applocked.store/cl/js/6n74wm';
+        document.getElementById('jazzLocker').appendChild(jazzScript);
+    }
+}
+
+function closeLocker() {
+    document.getElementById('contentLocker').style.display = 'none';
+    
+    // Remove scripts to prevent duplicate loading
+    const aiScript = document.getElementById('ogjs-ai');
+    if(aiScript) aiScript.remove();
+    
+    const jazzScript = document.getElementById('ogjs-jazz');
+    if(jazzScript) jazzScript.remove();
+    
+    // Clear containers
+    document.getElementById('aiLocker').innerHTML = '<div id="ogjs-container-ai"></div>';
+    document.getElementById('jazzLocker').innerHTML = '<div id="ogjs-container-jazz"></div>';
+}
+</script>
+
+</body>
+</html>
